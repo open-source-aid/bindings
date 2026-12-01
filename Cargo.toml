@@ -33,6 +33,9 @@ sim = ["pump-shared/sim", "pump-ypso?/sim"]
 
 # --- protocol variants -------------------------------------------------------
 ypso-opn = ["pump-ypso?/opn"]
+# Device-state diagnostics from the driver, off by default. Turn it on to
+# capture an unknown status byte on hardware; a shipping build leaves it off.
+diag = ["pump-ypso?/diag"]
 
 # --- coverage ----------------------------------------------------------------
 # Code that can only run against real hardware or a real platform keystore is

@@ -242,6 +242,18 @@ pub struct DeviceInfo {
     pub variant: String,
     pub limits: Limits,
     pub capabilities: Capabilities,
+    /// Each service's version string as the device reports it — control,
+    /// history and the rest — so a host can record which revision it is
+    /// talking to. Pairs rather than a map: the order the device gave them
+    /// in is worth keeping, and a host only ever reads them.
+    pub versions: Vec<ServiceVersion>,
+}
+
+/// One service and the version it reports.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServiceVersion {
+    pub service: String,
+    pub version: String,
 }
 
 impl From<PsDeviceInfo> for DeviceInfo {
@@ -252,6 +264,11 @@ impl From<PsDeviceInfo> for DeviceInfo {
             variant: info.variant.to_owned(),
             limits: Limits::from_shared(&info.limits),
             capabilities: Capabilities::from_shared(&info.capabilities),
+            versions: info
+                .versions
+                .into_iter()
+                .map(|(service, version)| ServiceVersion { service, version })
+                .collect(),
         }
     }
 }

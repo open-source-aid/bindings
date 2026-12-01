@@ -169,6 +169,12 @@ pub enum HistoryEvent {
         seconds: u64,
         automatic: bool,
         in_progress: bool,
+        /// True when this record is the driver's own temp-basal emulation
+        /// rather than a bolus anyone asked for. A host that already counts
+        /// the rate it commanded must not count this insulin a second time;
+        /// everything else here is a bolus placed on the pump and is insulin
+        /// the host has to account for.
+        emulated: bool,
     },
     ExtendedBolusEnded {
         delivered_milliunits: u32,
@@ -217,6 +223,7 @@ impl From<PsHistoryEvent> for HistoryEvent {
                 duration,
                 automatic,
                 in_progress,
+                emulated,
             } => Self::Bolus {
                 kind: kind.into(),
                 requested_milliunits: requested.milliunits(),
@@ -224,6 +231,7 @@ impl From<PsHistoryEvent> for HistoryEvent {
                 seconds: duration.as_secs(),
                 automatic,
                 in_progress,
+                emulated,
             },
             PsHistoryEvent::ExtendedBolusEnded { delivered } => Self::ExtendedBolusEnded {
                 delivered_milliunits: delivered.milliunits(),

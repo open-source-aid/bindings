@@ -101,7 +101,13 @@ pub enum Report {
     Clock { local_seconds: u64 },
     Delivered { milliunits: u32 },
     Profile { segments: Vec<BasalSegment> },
-    History { entries: Vec<HistoryEntry> },
+    /// `newest` is the pump's current high-watermark sequence, reported even
+    /// when the page is empty, so a host knows whether it is caught up and
+    /// which cursor to resume from.
+    History {
+        entries: Vec<HistoryEntry>,
+        newest: u32,
+    },
     Unrecognized { detail: String },
 }
 
@@ -121,8 +127,9 @@ impl From<PsReport> for Report {
             PsReport::Profile(profile) => Self::Profile {
                 segments: units::segments(&profile),
             },
-            PsReport::History(entries) => Self::History {
+            PsReport::History { entries, newest } => Self::History {
                 entries: entries.into_iter().map(Into::into).collect(),
+                newest: newest.get(),
             },
             other => Self::Unrecognized {
                 detail: format!("{other:?}"),

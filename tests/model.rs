@@ -69,8 +69,19 @@ fn device_info_carries_the_whole_limits_table() {
         variant: "ypso",
         limits: shared_limits(),
         capabilities: shared_capabilities(),
+        versions: vec![
+            ("control".to_owned(), "1.2".to_owned()),
+            ("history".to_owned(), "1.3".to_owned()),
+        ],
     };
     let crossed = DeviceInfo::from(info);
+    // Which revision of each service the device runs, in the order it gave
+    // them: a host records these, so they cross as reported.
+    assert_eq!(crossed.versions.len(), 2);
+    assert_eq!(crossed.versions[0].service, "control");
+    assert_eq!(crossed.versions[0].version, "1.2");
+    assert_eq!(crossed.versions[1].service, "history");
+    assert_eq!(crossed.versions[1].version, "1.3");
     assert_eq!(crossed.serial, "10155555");
     assert_eq!(crossed.firmware, "1.7.4");
     assert_eq!(crossed.variant, "ypso");
@@ -283,9 +294,11 @@ fn every_history_enum_crosses() {
             duration: Duration::from_secs(10),
             automatic: false,
             in_progress: true,
+            emulated: true,
         }),
         HistoryEvent::Bolus {
             in_progress: true,
+            emulated: true,
             ..
         }
     ));

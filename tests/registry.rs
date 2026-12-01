@@ -113,7 +113,9 @@ fn cgm_support_is_an_honest_stub() {
 #[cfg(feature = "driver-ypso")]
 #[test]
 fn a_setup_screen_can_be_drawn_before_any_pump_is_connected() {
-    use osaid_bindings::pump::units::{nominal_duration_values, nominal_insulin_values};
+    use osaid_bindings::pump::units::{
+        nominal_basal_rate_values, nominal_duration_values, nominal_insulin_values,
+    };
 
     let driver = driver_by_id("ypso".to_owned()).expect("ypso is linked");
     let info = driver.info();
@@ -134,8 +136,27 @@ fn a_setup_screen_can_be_drawn_before_any_pump_is_connected() {
     );
     assert_eq!(info.nominal.capabilities.max_profile_segments, Some(24));
 
-    // The pump has no absolute temp basal, and says so rather than guessing.
-    assert_eq!(info.nominal.limits.temp_basal_absolute, None);
+    // The family offers temp basal as an absolute rate, not a percentage: a
+    // percentage means nothing without the pump's own basal profile, which a
+    // host cannot read. The rate is delivered through an extended bolus, and
+    // the grid it is offered on is the basal grid itself.
+    assert_eq!(info.nominal.limits.temp_basal_percent, None);
+    let temp_basal = info
+        .nominal
+        .limits
+        .temp_basal_absolute
+        .clone()
+        .expect("the family offers an absolute temp basal");
+    assert_eq!(
+        temp_basal.tiers,
+        info.nominal
+            .limits
+            .basal
+            .clone()
+            .expect("the family declares a basal grid")
+            .tiers
+    );
+    assert_eq!(nominal_basal_rate_values(&temp_basal).first(), Some(&0));
     let extended = info
         .nominal
         .limits

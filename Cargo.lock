@@ -508,7 +508,7 @@ dependencies = [
 [[package]]
 name = "pump-shared"
 version = "0.1.0"
-source = "git+https://github.com/open-source-aid/pump-shared?branch=main#97665c1f57d6389b10b9b1ac865f39cf62052ff1"
+source = "git+https://github.com/open-source-aid/pump-shared?branch=main#9126bee2e24a94dc3c568e2885a110866ae3dc3a"
 dependencies = [
  "zeroize",
 ]
@@ -516,7 +516,7 @@ dependencies = [
 [[package]]
 name = "pump-ypso"
 version = "0.1.0"
-source = "git+https://github.com/open-source-aid/pump-ypso?branch=main#7a9552fad9651eefe950a24cedcb23ef681b2d2b"
+source = "git+https://github.com/open-source-aid/pump-ypso?branch=main#fe50837fb612b8c306add0c390d55d85e93848d9"
 dependencies = [
  "chacha20",
  "chacha20poly1305",

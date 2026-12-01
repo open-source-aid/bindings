@@ -338,7 +338,14 @@ fn commands_cross_and_report_what_they_are() {
         },
         Command::ReadClock,
         Command::SyncClock,
-        Command::ReadHistory { after: 12 },
+        Command::ReadHistory {
+            after: 12,
+            limit: None,
+        },
+        Command::ReadHistory {
+            after: 12,
+            limit: Some(50),
+        },
         Command::ReadBasalProfile,
         Command::SetBasalProfile {
             profile: vec![BasalSegment {
@@ -508,7 +515,10 @@ fn outcomes_and_reports_cross() {
         ps::Outcome::Completed(ps::Report::Delivered(ps::InsulinAmount::from_milliunits(
             100,
         ))),
-        ps::Outcome::Completed(ps::Report::History(Vec::new())),
+        ps::Outcome::Completed(ps::Report::History {
+            entries: Vec::new(),
+            newest: ps::Sequence::new(7),
+        }),
         ps::Outcome::Approximated(ps::Approximation::Bolus {
             requested: ps::InsulinAmount::from_milliunits(2_000),
             delivered: ps::InsulinAmount::from_milliunits(1_850),
@@ -545,6 +555,7 @@ fn history_crosses_with_its_raw_bytes() {
             duration: core::time::Duration::from_secs(30),
             automatic: true,
             in_progress: false,
+            emulated: false,
         },
         raw: vec![0xDE, 0xAD],
     };
@@ -552,7 +563,15 @@ fn history_crosses_with_its_raw_bytes() {
     assert_eq!(crossed.sequence, 12);
     assert_eq!(crossed.raw, vec![0xDE, 0xAD]);
     assert_eq!(crossed.pump_local_seconds, Some(50));
-    assert!(matches!(crossed.event, HistoryEvent::Bolus { .. }));
+    // A bolus someone asked for, not the driver's emulation: the host counts
+    // this insulin, so the flag has to cross unchanged.
+    assert!(matches!(
+        crossed.event,
+        HistoryEvent::Bolus {
+            emulated: false,
+            ..
+        }
+    ));
     assert_eq!(history_sync_id("ABC".to_owned(), 12), "ABC-12");
 
     let events = [
@@ -763,6 +782,7 @@ fn device_info_reaches_the_host_as_an_event() {
             daily_totals: false,
             patch: false,
         },
+            versions: vec![("history".to_owned(), "1.1".to_owned())],
     })));
     match event {
         Event::DeviceInfo { info } => assert_eq!(info.serial, "10155555"),

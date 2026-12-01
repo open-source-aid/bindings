@@ -94,6 +94,10 @@ pub enum Command {
     SyncClock,
     ReadHistory {
         after: u32,
+        /// At most this many entries, counted from the newest. `None` walks
+        /// the pump's whole record, which on a pump in service is minutes of
+        /// uninterruptible work.
+        limit: Option<u16>,
     },
     ReadBasalProfile,
     SetBasalProfile {
@@ -146,8 +150,9 @@ impl TryFrom<Command> for PsCommand {
             Command::CancelExtendedBolus => Self::CancelExtendedBolus,
             Command::ReadClock => Self::ReadClock,
             Command::SyncClock => Self::SyncClock,
-            Command::ReadHistory { after } => Self::ReadHistory {
+            Command::ReadHistory { after, limit } => Self::ReadHistory {
                 after: Sequence::new(after),
+                limit,
             },
             Command::ReadBasalProfile => Self::ReadBasalProfile,
             Command::SetBasalProfile { profile } => Self::SetBasalProfile {
