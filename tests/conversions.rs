@@ -311,11 +311,11 @@ fn commands_cross_and_report_what_they_are() {
         Command::Status,
         Command::Pair {
             address: address(),
-            server_key: Some("server".to_owned()),
+            host_key: Some("server".to_owned()),
         },
         Command::Pair {
             address: address(),
-            server_key: None,
+            host_key: None,
         },
         Command::Unpair,
         Command::RateBolus {

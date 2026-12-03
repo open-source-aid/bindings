@@ -70,7 +70,7 @@ pub enum Command {
         address: Address,
         /// Name of a host-held key for the key agreement, when the protocol
         /// has one.
-        server_key: Option<String>,
+        host_key: Option<String>,
     },
     Unpair,
     Bolus {
@@ -119,10 +119,10 @@ impl TryFrom<Command> for PsCommand {
             Command::Status => Self::Status,
             Command::Pair {
                 address,
-                server_key,
+                host_key,
             } => Self::Pair {
                 address,
-                server_key: server_key.map(KeyRef::new),
+                host_key: host_key.map(KeyRef::new),
             },
             Command::Unpair => Self::Unpair,
             Command::Bolus { milliunits } => Self::Bolus {
