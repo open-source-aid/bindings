@@ -97,10 +97,18 @@ impl From<PsApproximation> for Approximation {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum Report {
     Done,
-    Status { status: PumpStatus },
-    Clock { local_seconds: u64 },
-    Delivered { milliunits: u32 },
-    Profile { segments: Vec<BasalSegment> },
+    Status {
+        status: PumpStatus,
+    },
+    Clock {
+        local_seconds: u64,
+    },
+    Delivered {
+        milliunits: u32,
+    },
+    Profile {
+        segments: Vec<BasalSegment>,
+    },
     /// `newest` is the pump's current high-watermark sequence, reported even
     /// when the page is empty, so a host knows whether it is caught up and
     /// which cursor to resume from.
@@ -108,7 +116,9 @@ pub enum Report {
         entries: Vec<HistoryEntry>,
         newest: u32,
     },
-    Unrecognized { detail: String },
+    Unrecognized {
+        detail: String,
+    },
 }
 
 impl From<PsReport> for Report {

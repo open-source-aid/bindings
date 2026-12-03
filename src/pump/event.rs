@@ -7,6 +7,10 @@ use crate::host::driver::EngineState;
 use crate::pump::outcome::Outcome;
 use crate::pump::status::{DeviceInfo, TherapyState};
 
+// `DeviceInfo` is a larger payload than the other variants, but a `uniffi::Enum`
+// variant field cannot be boxed (UniFFI has no indirection for a record here),
+// so the size difference is accepted.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum Event {
     /// A command began executing.

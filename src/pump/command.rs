@@ -117,10 +117,7 @@ impl TryFrom<Command> for PsCommand {
     fn try_from(command: Command) -> Result<Self, Self::Error> {
         Ok(match command {
             Command::Status => Self::Status,
-            Command::Pair {
-                address,
-                host_key,
-            } => Self::Pair {
+            Command::Pair { address, host_key } => Self::Pair {
                 address,
                 host_key: host_key.map(KeyRef::new),
             },

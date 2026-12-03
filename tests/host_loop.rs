@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use osaid_bindings::host::action::{Action, Completion};
 use osaid_bindings::host::ble::BleResult;
-use osaid_bindings::host::driver::{Config, EngineState};
+use osaid_bindings::host::driver::{Config, EngineState, TempBasalStrategy};
 use osaid_bindings::pump::command::Command;
 use osaid_bindings::pump::event::Event;
 use osaid_bindings::pump::outcome::{Outcome, Refusal};
@@ -136,6 +136,7 @@ fn harness() -> (Arc<EngineHandle>, Host) {
             Config {
                 address: Some(pump_shared::Address::new([0xEC, 0x2A, 0xF0, 1, 2, 3])),
                 utc_offset_secs: 0,
+                temp_basal: TempBasalStrategy::EmulateAbsolute,
             },
         )
         .expect("the ypso variant exists");

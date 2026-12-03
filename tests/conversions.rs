@@ -6,7 +6,7 @@
 use osaid_bindings::error::BindingError;
 use osaid_bindings::host::action::{Action, Class, Completion, Slot};
 use osaid_bindings::host::ble::{BleOp, BleResult, Notification, NotifyKind};
-use osaid_bindings::host::driver::{Advertisement, Config, EngineState, Kind};
+use osaid_bindings::host::driver::{Advertisement, Config, EngineState, Kind, TempBasalStrategy};
 use osaid_bindings::host::secret::SecretBytes;
 use osaid_bindings::pump::command::{
     command_delivers_insulin, command_is_stop_path, command_kind, Command, CommandKind,
@@ -695,10 +695,16 @@ fn config_crosses() {
     let config = Config {
         address: Some(address()),
         utc_offset_secs: 3_600,
+        temp_basal: TempBasalStrategy::NativePercentPreferred,
     };
     let shared = ps::Config::from(config);
     assert_eq!(shared.utc_offset_secs, 3_600);
     assert_eq!(shared.address, Some(address()));
+    assert_eq!(
+        shared.temp_basal,
+        ps::TempBasalStrategy::NativePercentPreferred
+    );
+    // The default strategy crosses too (and the default config round-trips).
     assert_eq!(ps::Config::from(Config::default()), ps::Config::default());
 }
 
@@ -782,7 +788,7 @@ fn device_info_reaches_the_host_as_an_event() {
             daily_totals: false,
             patch: false,
         },
-            versions: vec![("history".to_owned(), "1.1".to_owned())],
+        versions: vec![("history".to_owned(), "1.1".to_owned())],
     })));
     match event {
         Event::DeviceInfo { info } => assert_eq!(info.serial, "10155555"),

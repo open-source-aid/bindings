@@ -11,7 +11,10 @@ use pump_shared::{
     Address, DriverInfo as PsDriverInfo, EngineState as PsEngineState, Feature as PsFeature,
     GattChar as PsGattChar, Kind as PsKind, Uuid, Variant as PsVariant,
 };
-use pump_shared::{Advertisement as PsAdvertisement, BleMatch as PsBleMatch, Config as PsConfig};
+use pump_shared::{
+    Advertisement as PsAdvertisement, BleMatch as PsBleMatch, Config as PsConfig,
+    TempBasalStrategy as PsTempBasalStrategy,
+};
 
 use crate::error::BindingError;
 use crate::host::ble::NotifyKind;
@@ -217,6 +220,8 @@ pub struct Config {
     pub address: Option<Address>,
     /// Seconds east of UTC, for pumps that keep a local clock.
     pub utc_offset_secs: i32,
+    /// How an absolute temp basal is delivered. See [`TempBasalStrategy`].
+    pub temp_basal: TempBasalStrategy,
 }
 
 impl From<Config> for PsConfig {
@@ -224,6 +229,32 @@ impl From<Config> for PsConfig {
         Self {
             address: config.address,
             utc_offset_secs: config.utc_offset_secs,
+            temp_basal: config.temp_basal.into(),
+        }
+    }
+}
+
+/// How the driver delivers an absolute temp basal the loop asks for. The loop
+/// always speaks in absolute U/h; this only picks how the pump carries it, and
+/// the delivered rate is always reported back in absolute either way.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, uniffi::Enum)]
+pub enum TempBasalStrategy {
+    /// Suppress scheduled basal with a native 0% TBR and re-add the insulin as an
+    /// extended bolus, holding the requested rate whatever the pump's own basal
+    /// profile is. The default.
+    #[default]
+    EmulateAbsolute,
+    /// Prefer the pump's native percentage TBR, converting the requested rate
+    /// against the pump's own stored basal profile, and fall back to the
+    /// emulation when the percentage the pump can honour would miss the request.
+    NativePercentPreferred,
+}
+
+impl From<TempBasalStrategy> for PsTempBasalStrategy {
+    fn from(strategy: TempBasalStrategy) -> Self {
+        match strategy {
+            TempBasalStrategy::EmulateAbsolute => Self::EmulateAbsolute,
+            TempBasalStrategy::NativePercentPreferred => Self::NativePercentPreferred,
         }
     }
 }
