@@ -516,7 +516,7 @@ dependencies = [
 [[package]]
 name = "pump-ypso"
 version = "0.1.0"
-source = "git+https://github.com/open-source-aid/pump-ypso?branch=main#dd15881de73a59d09ae96b18dddf0379ad09d8e7"
+source = "git+https://github.com/open-source-aid/pump-ypso?branch=main#7197b4b444fa4cb1d574e9b32c3117406b5acb2a"
 dependencies = [
  "chacha20",
  "chacha20poly1305",
